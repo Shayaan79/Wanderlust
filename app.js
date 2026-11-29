@@ -72,6 +72,7 @@ const isProd = process.env.NODE_ENV === "production";
 if (isProd) app.set("trust proxy", 1);
 
 const sessionOptions = {
+    name: "wl.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
