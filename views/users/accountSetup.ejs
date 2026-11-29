@@ -1,0 +1,91 @@
+<%layout("/layouts/boilerplate")%>
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Complete Your Account Setup</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Please set up a password so you can also login with your email/username.</p>
+                    
+                    <form id="accountSetupForm" action="/auth/account-setup?redirectUrl=<%=encodeURIComponent(redirectUrl)%>" method="POST">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" value="<%=user.username%>" required minlength="3">
+                            <div class="form-text">Username must be at least 3 characters long.</div>
+                            <div id="passwordHelpUsername" class="form-text text-danger d-none">Username already taken.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" value="<%=user.email%>" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                            <div class="form-text">Password must be at least 6 characters long.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required minlength="6">
+                            <div id="passwordHelp" class="form-text text-danger d-none">Passwords do not match.</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <!-- <a href="/listings" class="btn btn-secondary">Skip for now</a> -->
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card, .card-header {
+      border: none !important;
+    }
+</style>
+
+<script>
+    document.getElementById("accountSetupForm").addEventListener("submit", async function(event){
+        event.preventDefault();
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        const errorText = document.getElementById("passwordHelp");
+        const errorTextUsername = document.getElementById("passwordHelpUsername");
+
+        let hasErrors = false;
+
+        try {
+            const response = await fetch("/getUsernames");
+            const data = await response.json();
+            const usernames = data.usernames;
+            
+            if (usernames.includes(username)) {
+                errorTextUsername.classList.remove("d-none");
+                hasErrors = true;
+            }
+        } catch (err) {
+            console.error("Error fetching usernames:", err);
+            hasErrors = true;
+        }
+
+        if(password !== confirmPassword){
+            errorText.classList.remove("d-none");
+            hasErrors = true;
+        } else {
+            errorText.classList.add("d-none");
+        }
+
+        if (!hasErrors) {
+            document.getElementById("accountSetupForm").submit();
+        }
+    });
+</script>

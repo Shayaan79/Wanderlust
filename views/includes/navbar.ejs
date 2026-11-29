@@ -1,0 +1,44 @@
+<% 
+  const currentPath = request.originalUrl;
+  // const isAuthPage = currentPath.includes('/login') || currentPath.includes('/signup');
+  const redirectUrl = currentPath || '/listings';
+%>
+
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/listings"><i class="fa-regular fa-compass"></i></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+        <div class="navbar-nav">
+          <a class="nav-link" href="/listings">Explore</a>
+        </div>
+        <div class="navbar-nav ms-auto">
+          <form id="searchForm" class="d-flex" role="search">
+            <div class="search-wrapper position-relative">
+              <input id="searchInput" class="form-control me-2 search-inp" type="search" placeholder="Search destinations"/>
+              <button type="button" class="clear-btn" id="clearBtn" style="display: none;">×</button>
+            </div>
+            <button class="btn search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
+            <div id="searchSuggestions" class="search-suggestions" style="display: none;">            </div>
+          </form>
+        </div>
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link" href="/listings/new">Add new Listing</a>
+          <% if(!currUser) {%>
+            <a class="nav-link" href="/signup?redirect=<%= encodeURIComponent(redirectUrl) %>"><b>Sign up</b></a>
+            <a class="nav-link" href="/login?redirect=<%= encodeURIComponent(redirectUrl) %>"><b>Log in</b></a>
+          <%}%>
+          <% if(currUser) {%>
+            <a class="nav-link" href="/profile"><i class="fa-solid fa-user"></i> Profile</a>
+            <form action="/logout" method="POST" class="d-inline">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="redirectUrl" value="<%= redirectUrl %>">
+              <button type="submit" class="nav-link btn btn-link"><b>Log out</b></button>
+            </form>
+          <%}%>
+        </div>
+      </div>
+  </div>
+</nav>

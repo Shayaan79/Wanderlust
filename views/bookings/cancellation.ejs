@@ -1,0 +1,85 @@
+<%layout("/layouts/boilerplate")%>
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="col-8 offset-1 mb-2 mt-3">
+            <h2 id="listing-title" style="font-size: x-large;">Booking details</h2>
+        </div>
+        <div class="booking-details-container">
+            <div class="card col-4 offset-1 show-card listing-card booking-dates">
+                <div class="card col-6 show-card listing-card mb-1">
+                    <p class="card-text plus-jakarta-sans-font mt-3" style="font-weight: 700; font-size: large;">Your trip<br/></h3>
+                </div>
+                <div class="booking-details-row">
+                    <p class="card-text plus-jakarta-sans-font mt-3" style="font-size:medium;"><b>Dates</b><br><%=booking.checkIn.toDateString().substring(4)%> - <%=booking.checkOut.toDateString().substring(4)%></p>
+                </div>
+                <div class="booking-details-row mb-2">
+                    <p class="card-text plus-jakarta-sans-font mt-3" style="font-size:medium;"><b>Guests</b><br><%=booking.guests%></p>
+                </div>
+                <div class="booking-details-row mb-2">
+                    <p class="card-text plus-jakarta-sans-font mt-3" style="font-size:medium;"><b>Total</b><br>&#8377;<%=booking.totalPrice%></p>
+                </div>
+                <hr>
+                <form method="POST" action="/listings/<%=id%>/bookings/<%=booking._id%>?_method=DELETE">
+                    <button class="availability-button">Cancel Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="property-card mt-3">
+            <div class="property-header">
+                <div class="property-image">
+                    <img src="<%=booking.listing.image.url.replace("/upload/", "/upload/w_80,h_80,c_fill/")%>" alt="Listing Image" width="80" height="80">
+                </div>
+                <div class="property-info">
+                    <h2 class="property-title"><%=booking.listing.title%></h2>
+                    <p class="property-type">Entire rental unit</p>
+                    <div class="property-rating">
+                        <span class="star">★</span>
+                        <%
+                            let avgRating = 0;
+                            if(booking.listing.reviews && booking.listing.reviews.length > 0){
+                                let total = 0;
+                                for(let review of booking.listing.reviews){
+                                    total += review.rating;
+                                }
+                                avgRating = total/booking.listing.reviews.length;
+                            }
+                        %>
+                        <span class="rating-text"><%=avgRating.toFixed(2)%></span>
+                        <span class="reviews-count">(<%=booking.listing.reviews.length%> reviews)</span>
+                    </div>
+                </div>
+            </div>
+            <%
+                const checkIn = new Date(booking.checkIn);
+                const checkOut = new Date(booking.checkOut);
+
+                const oneDay = 1000 * 60 * 60 * 24;
+                const timeDiff = checkOut - checkIn;
+                const nights = Math.round(timeDiff/oneDay);
+
+                const price = booking.totalPrice;
+                const tax = 0.18 * price;
+                const totalPrice = price + tax;
+            %>
+            <div class="total-section">
+                <h3 class="total-title">Your total</h3>
+                <div class="price-details">
+                    <div class="price-row">
+                        <span class="price-label">₹<%=booking.listing.price%> x <%=nights%> nights</span>
+                        <span class="price-value">₹<%=price%></span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label">Taxes</span>
+                        <span class="price-value">₹<%=tax%></span>
+                    </div>
+                </div>
+                <div class="total-row">
+                    <span class="total-label">Total (INR)</span>
+                    <span class="total-amount">₹<%=totalPrice%></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
